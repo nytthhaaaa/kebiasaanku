@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1058221309930",
+    "project_id": "kebiasaanku-1946d",
+    "storage_bucket": "kebiasaanku-1946d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1058221309930:android:f5e65f9da23f0570de3c93",
+        "android_client_info": {
+          "package_name": "com.example.kebiasaanku"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASlR1yEC_TdUUgAUYj-lclHl-5YRsx9rc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
