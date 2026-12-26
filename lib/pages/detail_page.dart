@@ -1,4 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kebiasaanku/services/cloud_service.dart';
 import 'package:kebiasaanku/models/habit.dart';
 import 'package:kebiasaanku/pages/form_page.dart';
 import 'package:kebiasaanku/state/habit_provider.dart';
@@ -14,6 +18,20 @@ class DetailPage extends StatefulWidget {
 }
 
 class _DetailPageState extends State<DetailPage> {
+  Stream<DocumentSnapshot<Map<String, dynamic>>>? _aliran;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pada pengujian, Firebase tidak diinisialisasi.
+    if (Firebase.apps.isEmpty) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final id = widget.habit.id;
+    if (uid != null && id != null) {
+      _aliran = CloudService(uid).aliranSatu(id);
+    }
+  }
+
   Habit _habitTerbaru(HabitProvider provider) {
     for (final habit in provider.data) {
       if (habit.id == widget.habit.id) return habit;
@@ -151,6 +169,23 @@ class _DetailPageState extends State<DetailPage> {
             ],
           ),
           const SizedBox(height: 16),
+          if (_aliran != null)
+            StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: _aliran,
+              builder: (context, snapshot) {
+                final doc = snapshot.data;
+                final status = snapshot.hasError
+                    ? 'Gagal membaca data cloud'
+                    : doc == null
+                    ? 'Memuat...'
+                    : doc.metadata.hasPendingWrites
+                    ? 'Menunggu koneksi'
+                    : doc.exists
+                    ? 'Tersimpan di cloud'
+                    : 'Belum ada di cloud';
+                return info(Icons.cloud_done, 'Sinkronisasi', status);
+              },
+            ),
           info(Icons.local_fire_department, 'Streak', '${habit.streak}'),
           info(Icons.done_all, 'Total selesai', '${habit.selesai.length} hari'),
           info(Icons.calendar_month, 'Jadwal', jadwal),

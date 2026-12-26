@@ -76,6 +76,7 @@ class _PengaturanPageState extends State<PengaturanPage> {
     try {
       final aksiKeluar = widget.onKeluar ?? context.read<AkunProvider>().keluar;
       await aksiKeluar();
+      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

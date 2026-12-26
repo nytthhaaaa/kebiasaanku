@@ -14,6 +14,9 @@ class CloudService {
 
   Stream<QuerySnapshot<Map<String, dynamic>>> aliran() => _habits.snapshots();
 
+  Stream<DocumentSnapshot<Map<String, dynamic>>> aliranSatu(int id) =>
+      _habits.doc('$id').snapshots(includeMetadataChanges: true);
+
   // Sengaja tidak ditunggu: saat offline, Firestore mengantre tulisan
   // dan mengirimnya otomatis setelah online.
   void simpan(Habit h) {

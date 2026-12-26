@@ -33,6 +33,8 @@ class _FormPageState extends State<FormPage> {
   late final nama = TextEditingController(text: widget.habit?.nama);
   late int warna = widget.habit?.warna ?? 0;
   late int ikon = widget.habit?.ikon ?? 0;
+  late int target = widget.habit?.target ?? 7;
+  late String? jam = widget.habit?.jam;
   late Set<int> hari = {
     ...widget.habit?.hari ?? {1, 2, 3, 4, 5, 6, 7},
   };
@@ -41,6 +43,25 @@ class _FormPageState extends State<FormPage> {
   void dispose() {
     nama.dispose();
     super.dispose();
+  }
+
+  Future<void> pilihJam() async {
+    final bagian = jam?.split(':');
+    final pilihan = await showTimePicker(
+      context: context,
+      initialTime: bagian == null
+          ? TimeOfDay.now()
+          : TimeOfDay(
+              hour: int.parse(bagian[0]),
+              minute: int.parse(bagian[1]),
+            ),
+    );
+    if (pilihan == null || !mounted) return;
+    setState(
+      () => jam =
+          '${pilihan.hour.toString().padLeft(2, '0')}:'
+          '${pilihan.minute.toString().padLeft(2, '0')}',
+    );
   }
 
   void simpan() {
@@ -57,6 +78,8 @@ class _FormPageState extends State<FormPage> {
         nama: nama.text.trim(),
         warna: warna,
         ikon: ikon,
+        target: target,
+        jam: jam,
         hari: hari,
         selesai: widget.habit?.selesai,
         dibuat: widget.habit?.dibuat,
@@ -129,6 +152,33 @@ class _FormPageState extends State<FormPage> {
                         setState(() => v ? hari.add(d) : hari.remove(d)),
                   ),
               ],
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<int>(
+              initialValue: target,
+              decoration: const InputDecoration(
+                labelText: 'Target per minggu',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (var i = 1; i <= 7; i++)
+                  DropdownMenuItem(value: i, child: Text('$i kali')),
+              ],
+              onChanged: (v) => setState(() => target = v ?? target),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.alarm),
+              title: const Text('Jam pengingat'),
+              subtitle: Text(jam ?? 'Tidak diatur'),
+              onTap: pilihJam,
+              trailing: jam == null
+                  ? null
+                  : IconButton(
+                      tooltip: 'Hapus jam',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() => jam = null),
+                    ),
             ),
             const SizedBox(height: 24),
             FilledButton(onPressed: simpan, child: const Text('Simpan')),

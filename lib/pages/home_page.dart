@@ -388,7 +388,9 @@ class _HomePageState extends State<HomePage> {
           ? const Center(child: CircularProgressIndicator())
           : tab == 0
           ? daftar()
-          : StatistikPage(data: state.data),
+          : Consumer<HabitProvider>(
+              builder: (_, habit, _) => StatistikPage(data: habit.data),
+            ),
       floatingActionButton: tab == 0 && !state.memuat
           ? FloatingActionButton(
               onPressed: () => bukaForm(),
